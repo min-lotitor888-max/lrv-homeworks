@@ -25,7 +25,20 @@ git checkout 002-basics
 - Composer;
 - SQLite (в Laravel идёт по умолчанию, отдельно устанавливать ничего не нужно).
 
-## Запуск проекта
+## Как скачать, установить и проверить
+
+### Скачать проект
+
+```shell
+git clone git@github.com:ВАШ-ЛОГИН/lrv-homeworks.git
+cd lrv-homeworks
+git checkout 001-intro
+```
+
+`ВАШ-ЛОГИН` замените на свой логин GitHub. Вместо SSH можно нажать на GitHub
+**Code → Download ZIP**, но тогда ветку нужно выбрать в списке веток до скачивания.
+
+### Установить и запустить
 
 ```shell
 composer install
@@ -36,7 +49,16 @@ php artisan migrate
 php artisan serve
 ```
 
-После этого проект открывается по адресу http://localhost:8000.
+Проект откроется по адресу http://localhost:8000.
+
+### Что проверить в задании 1.1
+
+1. Открыть http://localhost:8000 — должна открыться стандартная страница Laravel (ответ HTTP 200).
+2. Открыть `.env.example`: в нём указаны `APP_NAME="Laravel Homework"` и `APP_DEBUG=true`.
+3. Открыть папку `composer-task`: в `composer.json` пакет `serg/composer-homework`, автор `Serg`,
+   описание «Домашнее задание по Composer», а `psr/log` установлен в `require-dev`.
+   Рядом лежит скриншот `composer-json.png`.
+4. Ответы на вопросы задания 1.1 — в разделе «Занятие 1.1» ниже.
 
 ## Занятие 1.1. Введение в Laravel
 
