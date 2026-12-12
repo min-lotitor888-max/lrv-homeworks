@@ -10,6 +10,20 @@
 <nav class="navbar navbar-dark bg-dark mb-4">
     <div class="container">
         <a class="navbar-brand" href="{{ route('groups.index') }}">Учебные группы</a>
+
+        <div class="d-flex align-items-center gap-3">
+            @auth
+                <a class="link-light text-decoration-none" href="{{ route('groups.index') }}">Группы</a>
+                <a class="link-light text-decoration-none" href="{{ route('profile') }}">Профиль</a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-light btn-sm">Выйти</button>
+                </form>
+            @else
+                <a class="link-light text-decoration-none" href="{{ route('login') }}">Вход</a>
+                <a class="link-light text-decoration-none" href="{{ route('register') }}">Регистрация</a>
+            @endauth
+        </div>
     </div>
 </nav>
 

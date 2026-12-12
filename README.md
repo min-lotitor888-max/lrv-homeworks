@@ -12,7 +12,7 @@
 | `003-middleware` | 1.3. Middleware. Авторизация | Laravel UI, вход/регистрация, защищённая страница профиля |
 | `004-rest` | 1.4. Работа с REST API | Sanctum, выпуск токенов и REST API для машин |
 
-Текущая ветка — `002-basics` (занятие 1.2).
+Текущая ветка — `003-middleware` (занятие 1.3).
 
 ## Требования
 
@@ -140,3 +140,43 @@ Eloquent — это ORM (объектно-реляционное отображ�
 `$group->students()->create([...])`. Eloquent сам строит SQL-запросы, загружает
 связанные записи (отношения), приводит типы данных (например, `start_from` к дате)
 и защищает от ошибок при работе с несколькими таблицами.
+
+## Занятие 1.3. Middleware. Авторизация
+
+В проект установлен пакет [Laravel UI](https://github.com/laravel/ui):
+
+```shell
+composer require laravel/ui
+php artisan ui bootstrap --auth
+```
+
+Команда `ui bootstrap --auth` добавила:
+
+- маршруты авторизации `Auth::routes()` в `routes/web.php` (вход, регистрация, выход, сброс пароля);
+- контроллеры в `app/Http/Controllers/Auth`;
+- шаблоны форм в `resources/views/auth`;
+- страницу `/home` с `HomeController`.
+
+Bootstrap подключён в шаблоне `resources/views/layouts/app.blade.php` через CDN,
+поэтому для работы приложения не нужно собирать фронтенд (`npm install` не требуется).
+
+### Защищённый контроллер
+
+Создан `ProfileController` (`app/Http/Controllers/ProfileController.php`) и маршрут:
+
+```php
+Route::get('/profile', [ProfileController::class, 'index'])
+    ->middleware('auth')
+    ->name('profile');
+```
+
+Посредник `auth` не пускает гостей на страницу: вместо неё открывается форма входа.
+Контроллер передаёт в шаблон `resources/views/profile.blade.php` авторизованного
+пользователя и выводит его **id**, **имя** и **email**.
+
+### Как проверить
+
+1. Выполнить миграции и запустить `php artisan serve`.
+2. Открыть http://localhost:8000/register и зарегистрироваться.
+3. Открыть http://localhost:8000/profile — на странице будут id, имя и email пользователя.
+4. Нажать «Выйти» и снова открыть `/profile` — произойдёт перенаправление на `/login`.
