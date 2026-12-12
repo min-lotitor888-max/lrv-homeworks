@@ -1,0 +1,16 @@
+{
+    "name": "serg/composer-homework",
+    "description": "Домашнее задание по Composer",
+    "type": "project",
+    "license": "proprietary",
+    "authors": [
+        {
+            "name": "Serg",
+            "email": "serg@example.com"
+        }
+    ],
+    "minimum-stability": "stable",
+    "require-dev": {
+        "psr/log": "^3.0"
+    }
+}
