@@ -12,7 +12,7 @@
 | `003-middleware` | 1.3. Middleware. Авторизация | Laravel UI, вход/регистрация, защищённая страница профиля |
 | `004-rest` | 1.4. Работа с REST API | Sanctum, выпуск токенов и REST API для машин |
 
-Текущая ветка — `003-middleware` (занятие 1.3).
+Текущая ветка — `004-rest` (занятие 1.4).
 
 ## Требования
 
@@ -180,3 +180,119 @@ Route::get('/profile', [ProfileController::class, 'index'])
 2. Открыть http://localhost:8000/register и зарегистрироваться.
 3. Открыть http://localhost:8000/profile — на странице будут id, имя и email пользователя.
 4. Нажать «Выйти» и снова открыть `/profile` — произойдёт перенаправление на `/login`.
+
+## Занятие 1.4. Работа с REST API
+
+### 1. Установка Laravel Sanctum
+
+Sanctum установлен командой:
+
+```shell
+php artisan install:api
+```
+
+Команда ставит пакет `laravel/sanctum`, публикует его миграцию
+(`personal_access_tokens`), создаёт файл `routes/api.php` и подключает его
+в `bootstrap/app.php`. В модель `User` добавлен трейт `HasApiTokens`.
+
+### 2. Выпуск токенов — `POST /api/tokens/create`
+
+Тело запроса (JSON):
+
+```json
+{
+    "email": "serg@example.com",
+    "password": "password123"
+}
+```
+
+Если email и пароль верные, возвращается токен:
+
+```json
+{
+    "token": "1|Xre3Jpw5BqxSOtOUoWpj3Y3IOLpSODN0e4R5NofT..."
+}
+```
+
+Если данные неверные — ответ `401` с сообщением «Неверный email или пароль».
+
+### 3. Авторизованный пользователь — `GET /api/user`
+
+Защищён посредником `auth:sanctum`. В заголовке нужно передать токен:
+
+```
+Authorization: Bearer <токен>
+```
+
+В ответ приходит вся информация о пользователе: `id`, `name`, `email`,
+`email_verified_at`, `created_at`, `updated_at` (пароль скрыт).
+
+### 4. Модель, миграция и контроллер `cars`
+
+```shell
+php artisan make:model Car -m
+php artisan make:controller CarController --api
+```
+
+Таблица `cars`:
+
+| Поле | Тип | Описание |
+|------|-----|----------|
+| `id` | bigint | первичный ключ |
+| `brand` | string | марка машины |
+| `model` | string | модель машины |
+| `price` | decimal(12,2) | цена |
+| `created_at`, `updated_at` | timestamp | служебные поля |
+
+### 5. Защищённый `apiResource` для машин
+
+В `routes/api.php`:
+
+```php
+Route::apiResource('cars', CarController::class)->middleware('auth:sanctum');
+```
+
+| Метод | Маршрут | Контроллер | Описание |
+|-------|---------|------------|----------|
+| GET | `/api/cars` | `CarController@index` | список машин |
+| POST | `/api/cars` | `CarController@store` | создать машину |
+| GET | `/api/cars/{car}` | `CarController@show` | одна машина |
+| PUT/PATCH | `/api/cars/{car}` | `CarController@update` | обновить машину |
+| DELETE | `/api/cars/{car}` | `CarController@destroy` | удалить машину |
+
+Все маршруты требуют заголовок `Authorization: Bearer <токен>`. Данные проверяются
+валидацией: `brand` и `model` — обязательные строки, `price` — обязательное число.
+При ошибке возвращается ответ `422` с описанием ошибок.
+
+### Как проверить API
+
+1. Зарегистрировать пользователя на http://localhost:8000/register.
+2. Получить токен:
+
+```shell
+curl -X POST http://localhost:8000/api/tokens/create \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json' \
+  -d '{"email":"serg@example.com","password":"password123"}'
+```
+
+3. Запросить пользователя:
+
+```shell
+curl http://localhost:8000/api/user \
+  -H 'Authorization: Bearer <токен>' \
+  -H 'Accept: application/json'
+```
+
+4. Создать машину:
+
+```shell
+curl -X POST http://localhost:8000/api/cars \
+  -H 'Authorization: Bearer <токен>' \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json' \
+  -d '{"brand":"Volvo","model":"XC90","price":"4000000"}'
+```
+
+Те же запросы можно выполнить в Postman: для защищённых маршрутов нужно выбрать
+тип авторизации **Bearer Token** и вставить полученный токен.
