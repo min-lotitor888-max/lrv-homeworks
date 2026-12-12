@@ -44,6 +44,10 @@ composer require --dev psr/log
 }
 ```
 
+Скриншот созданного файла `composer.json`:
+
+![Файл composer.json](composer-json.png)
+
 ## Дополнительное задание (со звёздочкой)
 
 **В чём разница между `composer.json` и `composer.lock`?**
