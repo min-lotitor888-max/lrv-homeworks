@@ -20,7 +20,20 @@
 - Composer;
 - SQLite (в Laravel идёт по умолчанию, отдельно устанавливать ничего не нужно).
 
-## Запуск проекта
+## Как скачать, установить и проверить
+
+### Скачать проект
+
+```shell
+git clone git@github.com:ВАШ-ЛОГИН/lrv-homeworks.git
+cd lrv-homeworks
+git checkout 004-rest
+```
+
+`ВАШ-ЛОГИН` замените на свой логин GitHub. Вместо SSH можно нажать на GitHub
+**Code → Download ZIP**, но тогда ветку нужно выбрать в списке веток до скачивания.
+
+### Установить и запустить
 
 ```shell
 composer install
@@ -31,7 +44,57 @@ php artisan migrate
 php artisan serve
 ```
 
-После этого проект открывается по адресу http://localhost:8000.
+Проект откроется по адресу http://localhost:8000.
+
+В репозитории нет базы данных и пользователей (они не хранятся в git),
+поэтому для проверки API сначала нужно зарегистрироваться на `/register`
+(например, `test@example.com` / `password123`).
+
+### Что проверить в задании 1.4
+
+1. Получить токен:
+
+```shell
+curl -X POST http://localhost:8000/api/tokens/create \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json' \
+  -d '{"email":"test@example.com","password":"password123"}'
+```
+
+В ответ придёт `{"token":"1|..."}` — токен понадобится в следующих запросах.
+Неверный пароль должен вернуть `401`.
+
+2. Запросить авторизованного пользователя:
+
+```shell
+curl http://localhost:8000/api/user \
+  -H 'Authorization: Bearer <токен>' \
+  -H 'Accept: application/json'
+```
+
+Должны вернуться `id`, `name`, `email` и остальные поля. Без токена — `401`.
+
+3. Проверить машины (все запросы с заголовком `Authorization: Bearer <токен>`):
+
+- `POST /api/cars` — создать машину, ответ `201`;
+- `GET /api/cars` — список машин, ответ `200`;
+- `GET /api/cars/{id}` — одна машина, ответ `200`;
+- `PUT /api/cars/{id}` — обновление, ответ `200`;
+- `DELETE /api/cars/{id}` — удаление, ответ `204`;
+- невалидные данные (например, пустой `brand`) — ответ `422`;
+- без токена — ответ `401`.
+
+Пример создания машины:
+
+```shell
+curl -X POST http://localhost:8000/api/cars \
+  -H 'Authorization: Bearer <токен>' \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json' \
+  -d '{"brand":"Volvo","model":"XC90","price":"4000000"}'
+```
+
+Те же запросы можно выполнить в Postman, выбрав тип авторизации **Bearer Token**.
 
 ## Занятие 1.1. Введение в Laravel
 
@@ -53,7 +116,7 @@ DB_CONNECTION=sqlite
 ```
 
 Файл базы данных — `database/database.sqlite`. Если его нет, он создаётся командой
-`touch database/database.sqlite` (см. раздел «Запуск проекта»).
+`touch database/database.sqlite` (см. раздел «Как скачать, установить и проверить»).
 
 ### 2. Миграции и модели
 
